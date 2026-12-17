@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulado 02 – Professor PEB I</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1117;--card:#1e2133;--ac:#6c63ff;--ok:#22c55e;--no:#ef4444;--mut:#a6a9c2;--line:#30344d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:#fff;font-family:Inter,system-ui,sans-serif;line-height:1.6;padding:32px 16px 90px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 10% 0,#6c63ff30,transparent 40%),radial-gradient(circle at 95% 80%,#a855f722,transparent 42%)}
+main{position:relative;max-width:860px;margin:auto}
+header{text-align:center;margin-bottom:28px}
+.badge{display:inline-block;border:1px solid #6c63ff66;background:#6c63ff1f;border-radius:99px;padding:6px 16px;font-size:.85rem;font-weight:600}
+h1{font-size:clamp(1.9rem,6vw,2.9rem);font-weight:800;letter-spacing:-.03em;margin:12px 0 4px;background:linear-gradient(90deg,#fff,#a49eff,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p,.mut{color:var(--mut)}
+.prog{display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:6px}
+.bar{height:10px;background:var(--card);border-radius:9px;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,var(--ac),#a855f7);transition:width .5s}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.pill,.flt,.btn{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;font:600 .85rem Inter,sans-serif;color:#fff}
+.pill.g{border-color:var(--ok);background:#22c55e1c}.pill.r{border-color:var(--no);background:#ef44441c}
+.flt,.btn{cursor:pointer}.flt.on,.btn{background:linear-gradient(90deg,var(--ac),#8b5cf6);border-color:transparent}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:20px;padding:22px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--ac),#c084fc)}
+.card.ok{border-color:var(--ok)}.card.ok::before{background:linear-gradient(90deg,#16a34a,#4ade80)}
+.card.no{border-color:var(--no)}.card.no::before{background:linear-gradient(90deg,#dc2626,#fb7185)}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.num{background:var(--ac);border-radius:8px;padding:2px 10px;font-weight:700;font-size:.85rem}
+.tp{font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.ctx{border-left:3px solid var(--ac);background:#ffffff0a;border-radius:0 8px 8px 0;padding:12px 14px;margin-bottom:12px;color:#d9dbef;font-size:.95rem}
+.q{font-weight:600;margin-bottom:14px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#ffffff06;border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-top:8px;font:400 .95rem/1.5 Inter,sans-serif;cursor:pointer;transition:transform .2s,background .2s}
+.opt:not(:disabled):hover{transform:translateX(3px);background:#6c63ff26;border-color:var(--ac)}
+.opt:disabled{cursor:default;opacity:1}
+.lt{flex:none;width:26px;height:26px;border-radius:7px;background:var(--ac);display:grid;place-items:center;font-weight:700;font-size:.8rem}
+.opt.correct{background:#15803d55;border-color:var(--ok);animation:pulse .6s}.opt.correct .lt{background:#15803d}
+.opt.wrong{background:#b91c1c55;border-color:var(--no);animation:shake .45s}.opt.wrong .lt{background:#b91c1c}
+.opt { color: #ffffff !important; }
+.opt span { color: #ffffff !important; }
+.opt .lt { color: #ffffff !important; }
+.opt:disabled { color: #ffffff !important; }
+.opt.correct { color: #ffffff !important; }
+.opt.wrong { color: #ffffff !important; }
+@keyframes pulse{50%{transform:scale(1.02);box-shadow:0 0 0 6px #22c55e33}}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.fb{margin-top:14px;border-radius:10px;padding:13px 15px;font-size:.92rem;border:1px solid var(--ok);background:#22c55e1c}
+.fb.no{border-color:var(--no);background:#ef44441c}
+#res{display:none;text-align:center;padding:36px 20px}
+#emo{font-size:3.5rem}#pct{font-size:4.5rem;font-weight:800;line-height:1.1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+.stats div{background:#ffffff0a;border-radius:10px;padding:12px;font-size:.85rem}.stats b{display:block;font-size:1.6rem}
+#fab{position:fixed;right:20px;bottom:20px;width:48px;height:48px;font-size:1.3rem;display:none;z-index:9}
+#empty{display:none;text-align:center;margin-top:30px}
+@media(max-width:520px){.card{padding:18px 14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<header><span class="badge">🎓 Professor PEB I · Guzolândia</span><h1>Simulado 02</h1><p id="sub"></p></header>
+<div class="prog"><span id="cnt"></span><b id="per"></b></div><div class="bar"><div id="fill"></div></div>
+<div class="row"><span class="pill g" id="pg"></span><span class="pill r" id="pr"></span><span class="pill" id="pn"></span></div>
+<div class="row" id="filters"></div>
+<div id="list"></div><p id="empty" class="mut">Nenhuma questão neste filtro. Escolha “Todas” para ver o simulado completo.</p>
+<section class="card" id="res"><div id="emo"></div><div id="pct"></div><p id="msg"></p>
+<div class="stats"><div><b id="rc"></b>✅ Corretas</div><div><b id="re"></b>❌ Erradas</div><div><b id="rt"></b>Total</div></div>
+<button class="btn" id="redo">🔄 Refazer Questionário</button></section>
+</main><button class="btn" id="fab" aria-label="Voltar ao topo">↑</button>
+<script>
+const Q=[
+ {
+  "n": 1,
+  "tp": "Linguagem literária",
+  "ctx": "A linguagem literária diferencia-se da não literária não apenas pelo conteúdo, mas principalmente pela forma e pela intencionalidade.",
+  "q": "Sobre o texto literário, é correto afirmar que:",
+  "opts": [
+   "Evita o uso de figuras de linguagem para não gerar ambiguidade ou múltiplas interpretações.",
+   "Utiliza a palavra como objeto de arte, explorando a estética, a sonoridade e a subjetividade.",
+   "Possui uma função meramente utilitária, visando instruir o leitor sobre procedimentos técnicos.",
+   "Prioriza a função referencial da linguagem, focando exclusivamente no objeto real e factual."
+  ],
+  "ans": 1,
+  "explanation": "No texto literário, a linguagem é trabalhada esteticamente para provocar emoções e reflexões, indo além da simples transmissão de informações.",
+  "why": [
+   "As figuras de linguagem são recursos fundamentais e constantes na construção do texto literário.",
+   "",
+   "A função utilitária e instrutiva é característica do texto não literário.",
+   "O texto literário prioriza as funções poética e emotiva, enquanto a referencial é própria do texto informativo."
+  ]
+ },
+ {
+  "n": 2,
+  "tp": "Acentuação gráfica",
+  "ctx": "De acordo com as normas de acentuação gráfica da Língua Portuguesa, os monossílabos tônicos recebem acento quando terminam em determinadas vogais.",
+  "q": "Assinale a alternativa em que todas as palavras devem, obrigatoriamente, ser acentuadas por seguirem a regra geral dos monossílabos tônicos:",
+  "opts": [
+   "Ti, crê, já.",
+   "Tu, fé, dó.",
+   "Pá, mês, só.",
+   "Si, pé, nó."
+  ],
+  "ans": 2,
+  "explanation": "Acentuam-se os monossílabos tônicos terminados em -A(s), -E(s) e -O(s). As palavras 'pá' (terminada em A), 'mês' (terminada em ES) e 'só' (terminada em O) atendem perfeitamente a esses critérios.",
+  "why": [
+   "O termo 'ti' é um monossílabo tônico terminado em 'i', e a regra de acentuação não abrange essa terminação.",
+   "O termo 'tu' é um monossílabo tônico terminado em 'u', que não deve ser acentuado conforme a norma vigente.",
+   "",
+   "O termo 'si' é um monossílabo tônico terminado em 'i', portanto, não recebe acento gráfico."
+  ]
+ },
+ {
+  "n": 3,
+  "tp": "Encontros vocálicos",
+  "ctx": "Analise a frase: 'Eles <u>amam</u> o som do <u>quão</u> e buscam a paz na <u>ideia</u> de liberdade'.",
+  "q": "Sobre os encontros vocálicos das palavras sublinhadas, assinale a afirmativa correta.",
+  "opts": [
+   "A palavra 'amam' apresenta um ditongo nasal decrescente fonético (/ãw/).",
+   "A palavra 'amam' não possui encontro vocálico, pois termina em consoante.",
+   "A palavra 'quão' apresenta um hiato entre o 'u' e o 'ão'.",
+   "A palavra 'ideia' apresenta um hiato entre 'i' e 'dei' e um ditongo em 'ia'."
+  ],
+  "ans": 0,
+  "explanation": "Em 'amam', a terminação '-am' átona soa como /ãw/, o que caracteriza um ditongo nasal decrescente fonético.",
+  "why": [
+   "",
+   "em 'amam', o '-am' final soa /ãw/, portanto há um ditongo fonético mesmo com a grafia terminada em consoante",
+   "Em 'quão' não há hiato: semivogal /w/, vogal /ã/ e semivogal /w/ ficam na mesma sílaba, formando um tritongo nasal.",
+   "'Ideia' (i-dei-a) possui um ditongo decrescente (ei) seguido de um hiato (a)."
+  ]
+ },
+ {
+  "n": 4,
+  "tp": "Vogal temática",
+  "ctx": "A vogal temática verbal é responsável por indicar a conjugação a que o verbo pertence.",
+  "q": "Assinale a alternativa em que o verbo em destaque pertence à segunda conjugação.",
+  "opts": [
+   "A Administração decidiu <u>compor</u> a nova comissão.",
+   "É necessário <u>analisar</u> os processos com cautela.",
+   "O candidato deve <u>estudar</u> o conteúdo programático.",
+   "O servidor precisa <u>partir</u> para a diligência."
+  ],
+  "ans": 0,
+  "explanation": "Verbos terminados em -er e o verbo 'pôr' (e seus compostos, como 'compor') pertencem à segunda conjugação. 'Pôr' vem da forma antiga 'poer', e sua vogal temática 'e' reaparece em formas como 'põe' e 'pões'.",
+  "why": [
+   "",
+   "'Analisar' possui vogal temática 'a', pertencendo à 1ª conjugação.",
+   "'Estudar' possui vogal temática 'a', pertencendo à 1ª conjugação.",
+   "'Partir' possui vogal temática 'i', pertencendo à 3ª conjugação."
+  ]
+ },
+ {
+  "n": 5,
+  "tp": "Pronomes",
+  "ctx": "",
+  "q": "No fragmento de um comunicado interno: \"<u>Nenhum</u> projeto será descartado, pois <u>todos</u> possuem relevância estratégica para a instituição\", os termos destacados classificam-se, quanto à sua função e sentido no texto, como:",
+  "opts": [
+   "Pronomes indefinidos, pois referem-se à terceira pessoa do discurso de modo vago ou impreciso.",
+   "Pronomes possessivos, pois estabelecem uma relação de propriedade entre os projetos e a instituição.",
+   "Pronomes demonstrativos, pois indicam a posição dos projetos no espaço e no tempo.",
+   "Pronomes relativos, pois retomam um termo antecedente para introduzir uma oração subordinada."
+  ],
+  "ans": 0,
+  "explanation": "Os termos 'nenhum' e 'todos' são pronomes indefinidos porque se referem a substantivos (ou os substituem) de maneira genérica, indicando uma quantidade imprecisa ou uma totalidade indeterminada.",
+  "why": [
+   "",
+   "Pronomes possessivos (meu, seu, nosso) indicam posse, o que não ocorre com os termos destacados.",
+   "Pronomes demonstrativos (este, esse, aquele) situam o ser no espaço ou tempo, o que não é o caso de 'nenhum' e 'todos'.",
+   "Pronomes relativos (que, o qual, cujo) têm a função de conectar orações retomando um substantivo anterior, o que não se aplica aqui."
+  ]
+ },
+ {
+  "n": 6,
+  "tp": "Semântica e paronímia",
+  "ctx": "Em textos oficiais, a precisão vocabular evita ambiguidades.",
+  "q": "Assinale a opção em que a substituição do termo sublinhado altera o sentido original da sentença ou incorre em erro gramatical.",
+  "opts": [
+   "A decisão foi <u>ratificada</u> pelo conselho. (Substituir por: retificada)",
+   "O <u>tráfego</u> de veículos foi interrompido na avenida. (Substituir por: trânsito)",
+   "O perito fez uma <u>descrição</u> minuciosa. (Substituir por: detalhamento)",
+   "A <u>discrição</u> do servidor foi elogiada. (Substituir por: reserva)"
+  ],
+  "ans": 0,
+  "explanation": "Ratificar e Retificar são parônimos com sentidos opostos (confirmar vs. corrigir). A substituição altera completamente o sentido da frase.",
+  "why": [
+   "",
+   "'Tráfego' (movimento de veículos) e 'trânsito' são sinônimos nesse contexto; a troca preserva o sentido, por isso não é a resposta. Cuidado: 'tráfego' não se confunde com 'tráfico' (comércio ilícito, como em 'tráfico de influência').",
+   "'Descrição' e 'detalhamento' guardam proximidade semântica; a troca preserva o sentido, por isso não é a resposta.",
+   "'Discrição' e 'reserva' são sinônimos no contexto de comportamento cauteloso; a troca preserva o sentido, por isso não é a resposta."
+  ]
+ },
+ {
+  "n": 7,
+  "tp": "Pontuação",
+  "ctx": "Considere o seguinte período hipotético: \"A instituição estabeleceu uma diretriz prioritária: a transparência ativa em todos os níveis hierárquicos.\"",
+  "q": "Sobre o emprego dos dois-pontos e as possibilidades de reescritura, assinale a alternativa correta:",
+  "opts": [
+   "A substituição dos dois-pontos por ponto e vírgula mantém a correção gramatical e o sentido original do texto.",
+   "Os dois-pontos introduzem um aposto explicativo, podendo ser substituídos por um travessão sem prejuízo à correção gramatical.",
+   "O sinal de dois-pontos é obrigatório por se tratar de uma citação direta de autoridade pública.",
+   "Os dois-pontos introduzem uma oração subordinada adjetiva explicativa, possuindo valor meramente enfático."
+  ],
+  "ans": 1,
+  "explanation": "Os dois-pontos, no contexto, introduzem um esclarecimento ou aposto explicativo sobre qual é a 'diretriz prioritária'. Segundo a norma culta, em casos de explicação ou detalhamento final, os dois-pontos podem ser substituídos pelo travessão para conferir ênfase.",
+  "why": [
+   "O ponto e vírgula separa orações de igual valor sintático ou itens de enumeração; ele não possui a função de anunciar uma explicação ou detalhamento como os dois-pontos.",
+   "",
+   "Não há citação direta (fala de outrem entre aspas), mas sim um detalhamento de um termo anterior.",
+   "O termo introduzido não é uma oração (não possui verbo), mas sim um sintagma nominal com função de aposto."
+  ]
+ },
+ {
+  "n": 8,
+  "tp": "Concordância nominal",
+  "ctx": "“A candidata sentia-se ______ insegura durante a prova, embora tivesse dedicado ______ horas à revisão do conteúdo.”",
+  "q": "Considerando as regras de concordância nominal para os termos que podem funcionar como adjetivo ou advérbio, assinale a alternativa que preenche corretamente as lacunas da frase abaixo:",
+  "opts": [
+   "meia / bastante",
+   "meio / bastantes",
+   "meia / bastantes",
+   "meio / bastante"
+  ],
+  "ans": 1,
+  "explanation": "O termo 'meio' funciona como advérbio de intensidade (modificando o adjetivo 'insegura'), sendo, portanto, invariável. Já o termo 'bastantes' funciona como adjetivo (modificando o substantivo 'horas'), equivalendo a 'muitas', devendo flexionar no plural.",
+  "why": [
+   "Ambos os termos estão com a flexão inadequada para o contexto sintático apresentado.",
+   "",
+   "O termo 'meio', quando modifica um adjetivo ('insegura'), tem valor de advérbio e não admite flexão de gênero.",
+   "O termo 'bastante' deve ir para o plural ('bastantes'), pois quantifica o substantivo 'horas' (muitas horas)."
+  ]
+ },
+ {
+  "n": 9,
+  "tp": "Crase",
+  "ctx": "Expressões formadas por palavras repetidas constituem um caso clássico de proibição do acento grave.",
+  "q": "Assinale a alternativa que apresenta uma frase com erro de acentuação gráfica conforme essa regra.",
+  "opts": [
+   "Eles caminharam ponta à ponta do pátio da instituição.",
+   "Os adversários ficaram frente a frente durante o debate.",
+   "O remédio deve ser ministrado gota a gota.",
+   "O documento foi analisado folha a folha pelo auditor."
+  ],
+  "ans": 0,
+  "explanation": "Em expressões com palavras repetidas (mesmo femininas), o 'a' que as liga é apenas preposição, não ocorrendo crase.",
+  "why": [
+   "",
+   "A frase está escrita corretamente, sem crase em 'frente a frente'; por isso não é a resposta.",
+   "A frase está escrita corretamente, sem crase em 'gota a gota'; por isso não é a resposta.",
+   "A frase está escrita corretamente, sem crase em 'folha a folha'; por isso não é a resposta."
+  ]
+ },
+ {
+  "n": 10,
+  "tp": "Coesão referencial",
+  "ctx": "O pronome relativo 'cujo' é um importante recurso de coesão referencial que estabelece uma relação semântica específica entre dois substantivos.",
+  "q": "Sobre o emprego desse pronome no trecho: 'O agente público, <u>cujas</u> decisões impactam a coletividade, deve pautar-se pela ética', assinale a alternativa correta:",
+  "opts": [
+   "O termo sublinhado exerce uma função catafórica, pois antecipa o substantivo 'coletividade'.",
+   "A substituição de 'cujas' por 'que as suas' manteria a correção gramatical e o sentido original do texto.",
+   "O uso do artigo definido após o pronome (cujas as decisões) é facultativo, dependendo da ênfase que o autor deseja dar.",
+   "O pronome estabelece uma relação de posse, retomando o termo 'agente público' e concordando em gênero e número com 'decisões'."
+  ],
+  "ans": 3,
+  "explanation": "O pronome relativo 'cujo' possui uma dinâmica dupla: ele retoma o antecedente (relação de posse: as decisões do agente) e concorda obrigatoriamente com o substantivo subsequente (decisões).",
+  "why": [
+   "O pronome 'cujo' é anafórico, pois retoma o termo 'agente público' mencionado anteriormente.",
+   "Embora a ideia de posse exista, a substituição direta por 'que as suas' exigiria uma reestruturação sintática profunda para manter a norma culta, não sendo uma troca equivalente direta.",
+   "É terminantemente proibido o uso de artigo após o pronome relativo 'cujo' (erro de 'cujo o' / 'cuja a').",
+   ""
+  ]
+ },
+ {
+  "n": 11,
+  "tp": "Lógica: negação",
+  "ctx": "Considere a seguinte afirmação sobre a situação funcional de um agente público: \"O servidor é estável e, se ele cometer uma infração disciplinar, será punido\".",
+  "q": "De acordo com as leis da lógica sentencial e as regras de negação, a negação dessa afirmação é:",
+  "opts": [
+   "O servidor não é estável e ele comete uma infração disciplinar e não será punido.",
+   "O servidor não é estável e, se ele cometer uma infração disciplinar, não será punido.",
+   "O servidor não é estável ou, se ele não cometer uma infração disciplinar, então não será punido.",
+   "O servidor não é estável ou ele comete uma infração disciplinar e não será punido."
+  ],
+  "ans": 3,
+  "explanation": "A negação de P ∧ (Q → R) é ¬P ∨ ¬(Q → R), pela Lei de De Morgan. Negar a condicional é manter a primeira parte e negar a segunda: “comete a infração e não será punido”.",
+  "why": [
+   "A alternativa aplica corretamente a negação das partes internas, mas falha ao manter o conectivo principal 'e'. Pela Lei de De Morgan, a negação de uma conjunção deve obrigatoriamente resultar em uma disjunção (ou).",
+   "A alternativa comete dois erros: primeiro, não troca o conectivo principal 'e' pelo 'ou' (violando a Lei de De Morgan); segundo, tenta negar a condicional mantendo a estrutura 'se... então', o que é logicamente incorreto.",
+   "Embora tenha trocado corretamente o conectivo 'e' pelo 'ou', a alternativa erra ao negar a condicional (Q → R) como se fosse (¬Q → ¬R), o que constitui o erro da inversa e não a negação lógica.",
+   ""
+  ]
+ },
+ {
+  "n": 12,
+  "tp": "Igualdade de conjuntos",
+  "ctx": "A técnica da 'Dupla Inclusão' é um método rigoroso para demonstrar a igualdade entre dois conjuntos A e B.",
+  "q": "Segundo essa técnica, A = B se, e somente se:",
+  "opts": [
+   "A união de A com B resulta em um conjunto vazio.",
+   "A intersecção de A com B é diferente de vazio.",
+   "A é subconjunto de B e B é subconjunto de A.",
+   "O número de elementos de A é igual ao número de elementos de B."
+  ],
+  "ans": 2,
+  "explanation": "A definição formal de igualdade de conjuntos estabelece que A = B ↔ (A ⊆ B e B ⊆ A). Isso significa que todo elemento de A está em B e todo elemento de B está em A.",
+  "why": [
+   "Isso ocorreria apenas se ambos fossem vazios, mas não define a regra geral de igualdade.",
+   "Ter intersecção não vazia significa apenas que possuem algum elemento em comum, não que são iguais.",
+   "",
+   "Isso define equivalência (mesma cardinalidade), não igualdade."
+  ]
+ },
+ {
+  "n": 13,
+  "tp": "Produto cartesiano",
+  "ctx": "Na teoria dos conjuntos, uma propriedade fundamental do produto cartesiano refere-se à sua interação com o conjunto vazio ( ∅ ).",
+  "q": "Se A é um conjunto não vazio e B = ∅ , o resultado de A x B será:",
+  "opts": [
+   "Um conjunto unitário contendo o par (A, 0).",
+   "O conjunto vazio ( ∅ ).",
+   "Um conjunto infinito de pares ordenados.",
+   "O próprio conjunto A."
+  ],
+  "ans": 1,
+  "explanation": "Pela definição de produto cartesiano, para que exista um par ordenado (x, y), é necessário que x ∈ A e y ∈ B. Se um dos conjuntos é vazio, não é possível formar nenhum par, resultando em um conjunto vazio.",
+  "why": [
+   "O conjunto vazio não possui o elemento '0' nem permite a formação de pares com elementos de A.",
+   "",
+   "Sem elementos em um dos conjuntos, é impossível formar qualquer par, quanto mais um conjunto infinito.",
+   "O produto cartesiano não retorna um dos conjuntos originais se o outro for vazio; ele resulta em vazio."
+  ]
+ },
+ {
+  "n": 14,
+  "tp": "Relações e funções",
+  "ctx": "Analise as seguintes afirmações sobre o comportamento de relações entre dois conjuntos A e B:\nI. Uma relação não é função se um elemento do conjunto de chegada (B) receber duas flechas de elementos distintos de A.\nII. O domínio de uma função f: A → B é sempre o próprio conjunto A.\nIII. A imagem de uma função é sempre um subconjunto do contradomínio.",
+  "q": "Está(ão) correta(s):",
+  "opts": [
+   "Apenas II e III.",
+   "Apenas I.",
+   "Apenas I e III.",
+   "Apenas II."
+  ],
+  "ans": 0,
+  "explanation": "A afirmação I está incorreta, pois a convergência em B é permitida; as afirmações II e III seguem as definições clássicas de domínio e imagem.",
+  "why": [
+   "",
+   "A afirmação I é falsa. Dois elementos de A podem ter o mesmo correspondente em B (ex: f(x) = x² onde f(-2)=4 e f(2)=4).",
+   "A afirmação I é falsa, o que invalida a alternativa.",
+   "Embora a II esteja correta, a III também está."
+  ]
+ },
+ {
+  "n": 15,
+  "tp": "Função afim",
+  "ctx": "Considere a função afim definida pela lei de formação f(x) = 4x - 7.",
+  "q": "Com base nos conceitos de álgebra de funções do 1º grau, os coeficientes angular (a) e linear (b) são, respectivamente:",
+  "opts": [
+   "a = 4 e b = -7",
+   "a = 4 e b = 7",
+   "a = -4 e b = -7",
+   "a = -7 e b = 4"
+  ],
+  "ans": 0,
+  "explanation": "Na forma reduzida f(x) = ax + b, o coeficiente angular 'a' é o valor que multiplica a variável x, e o coeficiente linear 'b' é o termo independente. Portanto, a = 4 e b = -7.",
+  "why": [
+   "",
+   "O coeficiente linear b carrega o sinal negativo do termo independente (-7).",
+   "O coeficiente angular 'a' é positivo (4), indicando uma função crescente.",
+   "A alternativa inverteu as posições dos coeficientes angular e linear."
+  ]
+ },
+ {
+  "n": 16,
+  "tp": "Médias",
+  "ctx": "Considere as seguintes afirmações sobre as medidas de tendência central:\nI. A Média Aritmética é mais sensível a valores extremos (outliers) elevados do que a Média Harmônica.\nII. A relação MA ≥ MG ≥ MH é válida para qualquer conjunto de números reais, incluindo negativos e zero.\nIII. Para dois números positivos, se a MA = 10 e a MH = 6,4, então a MG é igual a 8.",
+  "q": "Está(ão) correta(s):",
+  "opts": [
+   "Apenas I e III.",
+   "Apenas II e III.",
+   "Apenas I.",
+   "Apenas II."
+  ],
+  "ans": 0,
+  "explanation": "A afirmação I é verdadeira (MA é sensível a altos, MH a baixos). A afirmação III é verdadeira pois MG = √(10 × 6,4) = √64 = 8. A II é falsa pois a relação exige números positivos.",
+  "why": [
+   "",
+   "A afirmação II está incorreta, o que invalida a alternativa.",
+   "A afirmação III também está correta, tornando esta alternativa incompleta.",
+   "A afirmação II é falsa porque a MG e a MH possuem restrições quanto a números negativos e zero."
+  ]
+ },
+ {
+  "n": 17,
+  "tp": "Progressão aritmética",
+  "ctx": "Em uma análise de produtividade, um agente público verificou que o número de atendimentos realizados diariamente em uma unidade administrativa segue uma Progressão Aritmética (PA). Sabe-se que no 5º dia de observação foram realizados 120 atendimentos e, no 12º dia, esse número subiu para 218 atendimentos.",
+  "q": "Com base nessa tendência de crescimento linear, o número de atendimentos previstos para o 20º dia de observação é:",
+  "opts": [
+   "316",
+   "330",
+   "344",
+   "358"
+  ],
+  "ans": 1,
+  "explanation": "A razão é (218 − 120) ÷ (12 − 5) = 14. Do 12º ao 20º dia há 8 intervalos: 218 + 8 × 14 = 330.",
+  "why": [
+   "316 considera apenas 7 intervalos a partir do 12º dia, mas são 8",
+   "",
+   "344 considera 9 intervalos a partir do 12º dia, mas são 8",
+   "358 não corresponde à fórmula do termo geral com razão 14"
+  ]
+ },
+ {
+  "n": 18,
+  "tp": "Fatorial",
+  "ctx": "Considere n um número inteiro não negativo.",
+  "q": "Ao simplificar a expressão algébrica [n! + (n+1)! + (n+2)!] / n! para sua forma polinomial mais reduzida, o candidato obterá:",
+  "opts": [
+   "(n + 2)!",
+   "n² + 3n + 2",
+   "3n + 3",
+   "(n + 2)²"
+  ],
+  "ans": 3,
+  "explanation": "Dividindo cada parcela por n!, temos 1 + (n + 1) + (n + 2)(n + 1) = n² + 4n + 4 = (n + 2)².",
+  "why": [
+   "fatoriais não se somam diretamente, e o resultado pedido é um polinômio",
+   "n² + 3n + 2 corresponde só a (n+2)!/n!, ignorando as outras duas parcelas",
+   "3n + 3 ignora o termo de segundo grau que surge de (n+2)!",
+   ""
+  ]
+ },
+ {
+  "n": 19,
+  "tp": "Regra de três composta",
+  "ctx": "No processo de resolução de uma Regra de Três Composta pelo Método das Setas, o candidato deve realizar a \"Comparação Individual\" entre a grandeza que contém a incógnita ( ) e cada uma das demais grandezas.",
+  "q": "Para que essa análise de proporcionalidade seja logicamente válida e identifique corretamente se a relação é direta ou inversa, qual premissa fundamental deve ser adotada pelo candidato durante a comparação de cada par de grandezas?",
+  "opts": [
+   "As grandezas secundárias devem ser comparadas entre si antes de serem relacionadas com a grandeza da incógnita.",
+   "A orientação da seta da incógnita deve ser invertida automaticamente caso o problema envolva mais de três grandezas.",
+   "As demais grandezas envolvidas no problema devem ser mentalmente consideradas como constantes ou inalteradas.",
+   "A grandeza que possui o maior valor numérico deve ser obrigatoriamente definida como a referência para a orientação das setas."
+  ],
+  "ans": 2,
+  "explanation": "Ao comparar cada grandeza com a incógnita, as demais devem ser consideradas constantes. Só assim se percebe se a relação é direta ou inversa.",
+  "why": [
+   "O material alerta expressamente contra o 'Erro da Comparação em Cadeia', afirmando que jamais se deve comparar as grandezas secundárias entre si para decidir a orientação das setas.",
+   "A inversão da seta depende exclusivamente da identificação de uma relação inversamente proporcional, e não da quantidade de grandezas presentes no problema.",
+   "",
+   "A referência para a orientação das setas é sempre a coluna que contém a incógnita ( ), independentemente do valor numérico dos dados."
+  ]
+ },
+ {
+  "n": 20,
+  "tp": "Juros compostos",
+  "ctx": "Em situações de análise financeira pela Administração, pode ser necessário calcular o valor que deve ser investido no presente para se obter um valor específico no futuro. Além disso, em períodos de tempo não inteiros (fracionários), diferentes convenções podem ser aplicadas.",
+  "q": "Sobre esses conceitos aplicados ao regime de juros compostos, assinale a alternativa correta:",
+  "opts": [
+   "A taxa de juros e o tempo podem ser utilizados em unidades distintas (ex: taxa anual e tempo mensal) sem necessidade de conversão, desde que o capital seja unitário.",
+   "A Convenção Linear é o procedimento padrão em concursos quando o enunciado é omisso, aplicando a fórmula exponencial para todo o período.",
+   "O cálculo do Capital (Valor Presente) é obtido multiplicando-se o Montante pelo fator de capitalização elevado ao tempo.",
+   "Na ausência de disposição em contrário, utiliza-se a Convenção Exponencial para períodos fracionários, tratando o tempo 't' como um número real no expoente da fórmula M = C(1 + i)ᵗ."
+  ],
+  "ans": 3,
+  "explanation": "A Convenção Exponencial aplica M = C(1 + i)ᵗ para qualquer valor de t, inteiro ou fracionário. A Convenção Linear só é usada quando exigida explicitamente.",
+  "why": [
+   "É requisito fundamental que a taxa (i) e o tempo (t) estejam expressos na mesma unidade de tempo.",
+   "A Convenção Linear utiliza juros compostos para a parte inteira e juros simples para a parte fracionária; o procedimento padrão (omissão) costuma ser a Convenção Exponencial.",
+   "o Capital é obtido dividindo o Montante pelo fator de capitalização: C = M / (1 + i)ᵗ",
+   ""
+  ]
+ },
+ {
+  "n": 21,
+  "tp": "Currículo e cultura",
+  "ctx": "O currículo escolar é frequentemente descrito como uma 'seleção intencional da cultura'.",
+  "q": "A partir dessa premissa, é correto concluir que:",
+  "opts": [
+   "A escolha do que ensinar é um ato puramente técnico, desprovido de ideologia.",
+   "O que é omitido do currículo não possui relevância para a análise do projeto de sociedade da escola.",
+   "O currículo é um campo neutro onde se depositam conhecimentos universais inquestionáveis.",
+   "A seleção curricular reflete relações de poder e visões de mundo de determinados grupos sociais."
+  ],
+  "ans": 3,
+  "explanation": "O currículo não é neutro; ele é fruto de escolhas que privilegiam certos saberes e valores em detrimento de outros, refletindo projetos políticos.",
+  "why": [
+   "Toda seleção curricular envolve dimensões políticas e éticas, indo além do aspecto técnico.",
+   "O 'currículo nulo' (o que se escolhe não ensinar) é fundamental para entender as intenções ideológicas da instituição.",
+   "A neutralidade curricular é considerada um mito pelas tendências pedagógicas contemporâneas.",
+   ""
+  ]
+ },
+ {
+  "n": 22,
+  "tp": "Funções executivas",
+  "ctx": "As funções executivas, localizadas no córtex pré-frontal, são essenciais para o sucesso na aprendizagem escolar.",
+  "q": "Assinale a alternativa que descreve corretamente a função do 'Controle Inibitório' no contexto da sala de aula:",
+  "opts": [
+   "Habilidade de mudar de estratégia quando uma solução anterior não funciona mais.",
+   "Capacidade de manter o foco em uma tarefa, suprimindo impulsos e evitando distrações externas.",
+   "Processo de mielinização que acelera a percepção de fonemas e grafemas.",
+   "Capacidade de manter informações na mente enquanto as manipula para resolver um problema matemático."
+  ],
+  "ans": 1,
+  "explanation": "O controle inibitório é a função executiva que permite ao aluno filtrar estímulos irrelevantes e controlar impulsos para manter a atenção no que é pedagogicamente relevante.",
+  "why": [
+   "Esta descrição refere-se à Flexibilidade Cognitiva.",
+   "",
+   "A mielinização é um processo fisiológico de maturação nervosa, não uma função executiva específica.",
+   "Esta descrição refere-se à Memória de Trabalho."
+  ]
+ },
+ {
+  "n": 23,
+  "tp": "Afetividade e cognição",
+  "ctx": "No contexto da pedagogia contemporânea, a relação entre afetividade e cognição é compreendida como um fenômeno fundamental para a aprendizagem.",
+  "q": "Sobre essa relação, assinale a alternativa que descreve corretamente a visão atual defendida pelas bases psicológicas da educação.",
+  "opts": [
+   "A dimensão afetiva restringe-se ao contato físico e ao carinho entre professor e aluno, sendo dispensável em níveis mais avançados de escolarização.",
+   "O ato de aprender é um fenômeno holístico, no qual a afetividade atua como a energia que impulsiona as funções cognitivas e o engajamento do aluno.",
+   "A afetividade e a cognição são processos independentes, devendo o professor focar exclusivamente no desenvolvimento intelectual para garantir o sucesso acadêmico.",
+   "A afetividade é um elemento secundário, atuando apenas como um facilitador social que não interfere diretamente nos processos de memorização e raciocínio."
+  ],
+  "ans": 1,
+  "explanation": "Sentir e pensar são indissociáveis: a aprendizagem é um processo integral, no qual o afeto impulsiona a cognição.",
+  "why": [
+   "A afetividade abrange um conjunto complexo de fenômenos psíquicos (emoções e sentimentos) e não se resume a carinho ou contato físico.",
+   "",
+   "A pedagogia contemporânea considera a separação entre razão e emoção um erro científico e didático.",
+   "A afetividade não é secundária; ela é uma condição necessária para o desenvolvimento da inteligência e do engajamento."
+  ]
+ },
+ {
+  "n": 24,
+  "tp": "Planejamento escolar",
+  "ctx": "A literatura pedagógica contemporânea, ao discutir a organização do trabalho docente, enfatiza que o planejamento não se reduz ao preenchimento de formulários, mas constitui um processo de racionalização da prática. Segundo José Carlos Libâneo, o planejamento cumpre funções específicas, entre as quais se destaca a de \"explicitação de princípios, diretrizes e procedimentos\".",
+  "q": "Sobre essa função e a natureza do planejamento, assinale a alternativa correta.",
+  "opts": [
+   "O planejamento, ao explicitar diretrizes e procedimentos, visa conferir unidade e coerência ao trabalho pedagógico, articulando as intenções educativas com as ações concretas em sala de aula.",
+   "A dimensão técnica do planejamento, por buscar a eficiência e a racionalidade, deve ser isolada da dimensão política para garantir a neutralidade científica dos conteúdos ministrados.",
+   "A formalização do planejamento em um documento (o plano) esgota a função de explicitação, tornando o processo de reflexão posterior desnecessário para a eficácia do ensino.",
+   "A função de explicitação de princípios restringe-se ao nível macro do planejamento educacional, sendo dispensável no planejamento de ensino, que deve focar estritamente na dimensão técnica."
+  ],
+  "ans": 0,
+  "explanation": "Explicitar princípios, diretrizes e procedimentos orienta o que fazer e como fazer, evitando o improviso e dando coerência à prática docente.",
+  "why": [
+   "",
+   "O planejamento na educação possui dimensões técnica e política indissociáveis; não existe planejamento neutro, pois toda escolha pedagógica reflete uma visão de mundo e de sociedade.",
+   "O plano (documento) é apenas o registro do planejamento (processo). O planejamento é contínuo e exige reflexão constante, não se esgotando na entrega do documento.",
+   "A explicitação de princípios e diretrizes é necessária em todos os níveis, inclusive no planejamento de ensino (micro), para que o professor saiba o 'porquê' de suas escolhas didáticas."
+  ]
+ },
+ {
+  "n": 25,
+  "tp": "Competências na BNCC",
+  "ctx": "De acordo com a Base Nacional Comum Curricular (BNCC), o conceito de 'competência' é fundamental para a organização pedagógica.",
+  "q": "Assinale a alternativa que apresenta a definição correta de competência conforme o documento.",
+  "opts": [
+   "A capacidade de memorização de conteúdos programáticos e a reprodução fiel de conhecimentos científicos em avaliações padronizadas.",
+   "A soma de conteúdos disciplinares isolados que devem ser transmitidos de forma linear ao longo da Educação Básica.",
+   "O domínio técnico de ferramentas digitais e a proficiência em linguagens estrangeiras para fins de competitividade no mercado.",
+   "A mobilização de conhecimentos, habilidades, atitudes e valores para resolver demandas complexas da vida cotidiana e do mundo do trabalho."
+  ],
+  "ans": 3,
+  "explanation": "A BNCC define competência como a mobilização de conhecimentos (conceitos e procedimentos), habilidades (práticas, cognitivas e socioemocionais), atitudes e valores para resolver demandas complexas da vida cotidiana, do pleno exercício da cidadania e do mundo do trabalho.",
+  "why": [
+   "A BNCC propõe superar a mera memorização e reprodução de conteúdos, focando na aplicação prática e no desenvolvimento integral.",
+   "As competências são transversais e integradas, opondo-se à visão de conteúdos disciplinares isolados e lineares.",
+   "Embora o domínio digital e linguagens sejam importantes, a definição de competência é muito mais ampla e não se restringe à competitividade de mercado.",
+   ""
+  ]
+ },
+ {
+  "n": 26,
+  "tp": "Diferenciação pedagógica",
+  "ctx": "No contexto da Educação Profissional e Tecnológica, um dos maiores desafios da diferenciação é manter o rigor acadêmico enquanto se oferece suporte aos estudantes com diferentes níveis de prontidão.",
+  "q": "Nesse cenário, a técnica de andaime pedagógico (scaffolding) consiste em:",
+  "opts": [
+   "Reduzir a complexidade das competências técnicas exigidas pelo mercado para facilitar a aprovação do aluno.",
+   "Fornecer suportes temporários e ajustáveis que auxiliam o aluno a realizar tarefas que ele ainda não consegue fazer sozinho.",
+   "Substituir atividades práticas em laboratórios por leituras teóricas simplificadas para alunos com dificuldades motoras.",
+   "Agrupar os alunos com maior dificuldade em uma sala separada com um currículo permanente de nível básico."
+  ],
+  "ans": 1,
+  "explanation": "O andaime pedagógico (scaffolding) é o suporte oferecido pelo professor para que o aluno alcance um nível de desempenho que não atingiria de forma autônoma. Esse suporte é retirado gradualmente conforme a autonomia aumenta.",
+  "why": [
+   "A diferenciação não deve comprometer o rigor ou as competências exigidas; ela muda o caminho, não o destino final.",
+   "",
+   "Substituir a prática pela teoria simplificada descaracteriza a formação profissional e não configura um andaime para a competência técnica.",
+   "A diferenciação utiliza agrupamentos flexíveis, não a segregação permanente de alunos em níveis fixos."
+  ]
+ },
+ {
+  "n": 27,
+  "tp": "Scaffolding",
+  "ctx": "",
+  "q": "A estratégia de intervenção pedagógica conhecida como 'Andaime' (Scaffolding), proposta por Jerome Bruner e inspirada na obra de Vygotsky, caracteriza-se por:",
+  "opts": [
+   "Fornecer uma estrutura rígida de exercícios de repetição que o aluno deve seguir até memorizar o conteúdo.",
+   "Oferecer suporte temporário e ajustado ao nível de dificuldade do aluno, retirando-o gradualmente conforme a autonomia é alcançada.",
+   "Atribuir a responsabilidade total da aprendizagem ao aluno, atuando o professor apenas como um observador passivo.",
+   "Isolar o aluno em um ambiente separado da turma regular até que ele atinja o nível médio de proficiência do grupo."
+  ],
+  "ans": 1,
+  "explanation": "O 'andaime' é uma metáfora para o suporte mediador que permite ao aluno realizar tarefas que ainda não conseguiria fazer de forma independente.",
+  "why": [
+   "O andaime não é repetição mecânica, mas suporte cognitivo e mediador para a construção de sentido.",
+   "",
+   "No scaffolding, o professor é um mediador ativo que ajusta o suporte conforme a necessidade detectada.",
+   "O andaime é uma estratégia de inclusão e mediação dentro do processo de ensino, não de exclusão ou isolamento."
+  ]
+ },
+ {
+  "n": 28,
+  "tp": "Avaliação educacional",
+  "ctx": "A avaliação educacional no Brasil é estruturada em diferentes dimensões para atender a objetivos pedagógicos e de gestão.",
+  "q": "Sobre as distinções operacionais entre a avaliação interna e a avaliação externa de larga escala, assinale a alternativa correta.",
+  "opts": [
+   "A avaliação externa de larga escala caracteriza-se por ser contínua e diária, utilizando instrumentos como a observação e o portfólio.",
+   "A avaliação externa de larga escala utiliza instrumentos padronizados e matrizes de referência para permitir a comparabilidade entre sistemas de ensino.",
+   "A avaliação interna deve ser substituída pela avaliação externa sempre que houver divergência de resultados, dada a maior objetividade desta última.",
+   "A avaliação interna é realizada por agentes externos à instituição, como o INEP, com o objetivo de monitorar metas nacionais."
+  ],
+  "ans": 1,
+  "explanation": "A avaliação externa de larga escala é projetada para ser padronizada, utilizando matrizes de referência que permitem comparar o desempenho de diferentes escolas, redes e estados de forma objetiva.",
+  "why": [
+   "Essas são características da avaliação interna (aprendizagem). A avaliação externa é periódica (geralmente bienal).",
+   "",
+   "A relação entre as avaliações é de complementaridade, e não de substituição ou hierarquia absoluta.",
+   "A avaliação interna é realizada pelos próprios sujeitos da escola (professores, gestores e comunidade)."
+  ]
+ },
+ {
+  "n": 29,
+  "tp": "Trabalho coletivo",
+  "ctx": "",
+  "q": "O trabalho coletivo é frequentemente associado aos '3 Cs': Coordenação, Colaboração e Corresponsabilidade. O conceito de corresponsabilidade implica que:",
+  "opts": [
+   "O professor é o único responsável pelo sucesso ou fracasso dos alunos em sua sala de aula específica.",
+   "O sucesso ou a dificuldade de aprendizagem de qualquer aluno é um compromisso de toda a instituição escolar.",
+   "Os professores devem responder legalmente pelos erros cometidos por seus colegas de trabalho.",
+   "A responsabilidade pelo aprendizado do aluno é transferida integralmente para a família e para a gestão."
+  ],
+  "ans": 1,
+  "explanation": "A corresponsabilidade rompe com a visão individualista da docência, estabelecendo que o processo educativo é um compromisso coletivo de todos os profissionais da escola.",
+  "why": [
+   "Esta alternativa descreve o modelo individualista, que o trabalho coletivo visa superar.",
+   "",
+   "A corresponsabilidade no contexto pedagógico refere-se ao compromisso ético e profissional com a aprendizagem, não a uma solidariedade jurídica por erros alheios.",
+   "A corresponsabilidade envolve a escola assumindo seu papel, e não se eximindo dele ao transferi-lo para terceiros."
+  ]
+ },
+ {
+  "n": 30,
+  "tp": "Plano de ensino",
+  "ctx": "Analise a afirmação abaixo sobre a unidade dialética no planejamento de ensino: 'A alteração em um dos elementos do plano de ensino não é um evento isolado, mas um fenômeno que reverbera em toda a estrutura sistêmica do planejamento.'",
+  "q": "Essa afirmação é verdadeira porque:",
+  "opts": [
+   "Os elementos são interdependentes; se o objetivo passa de 'conhecer' para 'analisar criticamente', o conteúdo e o método de transmissão passiva tornam-se insuficientes.",
+   "O planejamento é um sistema fechado onde as partes são rígidas e qualquer mudança causa o colapso do processo.",
+   "A burocracia escolar exige que qualquer alteração mínima seja acompanhada de uma reformulação total de todos os documentos da instituição.",
+   "O professor não possui autonomia para alterar apenas um elemento, sendo obrigado por lei a revisar todo o plano anualmente."
+  ],
+  "ans": 0,
+  "explanation": "A interdependência significa que a mudança na intencionalidade (objetivo) ou na verificação (avaliação) exige novos meios (métodos) e materiais (conteúdos) para manter a coerência do sistema.",
+  "why": [
+   "",
+   "O planejamento é um sistema aberto e flexível, não um sistema fechado e rígido.",
+   "A necessidade de ajuste decorre da lógica pedagógica e da eficácia do ensino, não meramente de exigências burocráticas.",
+   "Não se trata de uma obrigação legal de revisão anual, mas de uma necessidade pedagógica constante durante a prática."
+  ]
+ }
+];
+const $=id=>document.getElementById(id), L='ABCDE';
+let st=[], filter='all', timer;
+const br=s=>s.replace(/\n/g,'<br>');
+const low=s=>/^[A-ZÀ-Ú][a-zà-ú ]/.test(s)?s[0].toLowerCase()+s.slice(1):s;
+const dot=s=>s.replace(/\.$/,'');
+function build(){
+  st=Q.map(()=>null); $('list').innerHTML='';
+  Q.forEach((x,i)=>{
+    const c=document.createElement('article'); c.className='card';
+    c.innerHTML=`<div class="top"><span class="num">Questão ${x.n}</span><span class="tp">${x.tp}</span></div>`+
+      (x.ctx?`<div class="ctx">${br(x.ctx)}</div>`:'')+`<p class="q">${br(x.q)}</p>`+
+      x.opts.map((o,j)=>`<button type="button" class="opt" data-j="${j}"><span class="lt">${L[j]}</span><span>${o}</span></button>`).join('');
+    c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(i,+b.dataset.j,c));
+    $('list').appendChild(c);
+  });
+  update();
+}
+function answer(i,j,c){
+  if(st[i]!==null)return;
+  const x=Q[i], ok=j===x.ans, b=c.querySelectorAll('.opt');
+  st[i]=j; b.forEach(e=>e.disabled=true);
+  b[j].classList.add(ok?'correct':'wrong'); if(!ok)b[x.ans].classList.add('correct');
+  c.classList.add(ok?'ok':'no');
+  const f=document.createElement('div'); f.className='fb'+(ok?'':' no'); f.setAttribute('role','status');
+  f.innerHTML=ok?'✅ <b>Parabéns! Resposta correta!</b>':
+    `❌ <b>Incorreto.</b> A alternativa ${L[j]}) “${dot(x.opts[j])}” está errada pois ${low(dot(x.why[j]))}. A correta é ${L[x.ans]}) “${dot(x.opts[x.ans])}” porque ${low(x.explanation)}`;
+  c.appendChild(f); update();
+  if(st.every(v=>v!==null))timer=setTimeout(result,1200);
+}
+const hits=()=>st.filter((v,i)=>v===Q[i].ans).length;
+function update(){
+  const n=st.filter(v=>v!==null).length, g=hits(), p=Math.round(n/Q.length*100);
+  $('cnt').textContent=`${n} de ${Q.length} respondidas`; $('per').textContent=p+'%'; $('fill').style.width=p+'%';
+  $('pg').textContent=`✅ Corretas: ${g}`; $('pr').textContent=`❌ Erradas: ${n-g}`; $('pn').textContent=`⏳ Restantes: ${Q.length-n}`;
+}
+function apply(){
+  let shown=0;
+  [...$('list').children].forEach((c,i)=>{
+    const v=st[i], show=filter==='all'||(filter==='open'&&v===null)||(filter==='ok'&&v===Q[i].ans)||(filter==='no'&&v!==null&&v!==Q[i].ans);
+    c.style.display=show?'':'none'; shown+=show;
+  });
+  $('empty').style.display=shown?'none':'block';
+  document.querySelectorAll('.flt').forEach(b=>b.classList.toggle('on',b.dataset.f===filter));
+}
+[['all','Todas'],['open','Não respondidas'],['ok','Corretas'],['no','Erradas']].forEach(([f,t])=>{
+  const b=document.createElement('button'); b.className='flt'; b.dataset.f=f; b.textContent=t;
+  b.onclick=()=>{filter=f;apply()}; $('filters').appendChild(b);
+});
+function result(){
+  const g=hits(), p=Math.round(g/Q.length*100);
+  const [e,m]=p>=90?['🏆','Excelente! Você domina o conteúdo.']:p>=70?['🎉','Muito bom! Revise os poucos pontos que faltaram.']:p>=50?['📚','Bom começo. Releia as explicações das questões erradas.']:['💪','Não desista! Revise o conteúdo e tente novamente.'];
+  $('emo').textContent=e; $('pct').textContent=p+'%'; $('msg').textContent=m;
+  $('rc').textContent=g; $('re').textContent=Q.length-g; $('rt').textContent=Q.length;
+  $('res').style.display='block'; $('res').scrollIntoView({behavior:'smooth'});
+}
+$('redo').onclick=()=>{clearTimeout(timer);$('res').style.display='none';filter='all';build();apply();scrollTo({top:0,behavior:'smooth'})};
+$('fab').onclick=()=>scrollTo({top:0,behavior:'smooth'});
+addEventListener('scroll',()=>$('fab').style.display=scrollY>400?'block':'none');
+$('sub').textContent=`${Q.length} questões · Português, Matemática/Raciocínio Lógico e Conhecimentos Específicos`;
+build();apply();
+</script></body></html>
